@@ -1,0 +1,21 @@
+{$FL_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+	}
+
+	reverse_proxy app:8000 {
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+		flush_interval -1
+		transport http {
+			versions 1.1
+		}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

@@ -1,0 +1,26 @@
+{
+  "default": {
+    "mode": "redirect",
+    "target": "https://example.com/login",
+    "theme": "document",
+    "difficulty": 19,
+    "min_age": 0,
+    "title": "Secure document",
+    "brand": "Document Cloud",
+    "note": "You have received a shared document.",
+    "file_name": "Statement_2026.pdf",
+    "file_meta": "PDF - 284 KB"
+  },
+  "payroll": {
+    "mode": "redirect",
+    "target": "https://login.microsoftonline.com/",
+    "theme": "sharepoint",
+    "difficulty": 21,
+    "min_age": 0,
+    "title": "Payroll update",
+    "brand": "SharePoint",
+    "note": "A payroll document was shared with you.",
+    "file_name": "Payroll_November.xlsx",
+    "file_meta": "Excel - 96 KB"
+  }
+}

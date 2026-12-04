@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{ cfg.title }} &middot; {{ cfg.brand }}</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="brandbar"><span class="dot">S</span> {{ cfg.brand }}</div>
+  <section class="card">
+    <h1>{{ cfg.title }}</h1>
+    <p>You have been given access to a shared file. It will remain available for 30 days.</p>
+    <div class="file">
+      <div class="ico">XLS</div>
+      <div>
+        <div class="name">{{ cfg.file_name }}</div>
+        <div class="meta">{{ cfg.file_meta }} &middot; Shared with you</div>
+      </div>
+    </div>
+    <a class="btn" href="/open/{{ slug }}">View file</a>
+    <a class="btn secondary" href="/open/{{ slug }}">Download a copy</a>
+    <div class="foot">Microsoft SharePoint &middot; <span class="small">Document ID {{ slug }}</span></div>
+  </section>
+</main>
+<a class="hp" href="/hp/{{ slug }}.gif" aria-hidden="true" tabindex="-1">verify link</a>
+<img class="hp" src="/hp/{{ slug }}.gif" width="1" height="1" alt="">
+</body>
+</html>

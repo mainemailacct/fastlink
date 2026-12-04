@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{ cfg.title }} &middot; {{ cfg.brand }}</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="brandbar"><span class="dot">{{ cfg.brand[:1] }}</span> {{ cfg.brand }}</div>
+  <section class="card">
+    <h1>{{ cfg.title }}</h1>
+    <p>Sign in with your organization account to open <strong>{{ cfg.file_name }}</strong>.</p>
+    <form method="post" action="{{ target }}">
+      <p><input name="email" type="email" placeholder="name@company.com" required
+                style="width:100%;padding:11px;border:1px solid #e5e7eb;border-radius:8px"></p>
+      <button class="btn" type="submit">Continue</button>
+    </form>
+    <div class="foot">{{ cfg.brand }}</div>
+  </section>
+</main>
+</body>
+</html>

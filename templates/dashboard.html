@@ -1,0 +1,236 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastLink console</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+body { display:block; align-items:initial; background:#0b1220; color:#e5e7eb; }
+.pad { max-width:1080px; margin:0 auto; padding:26px; }
+.grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:18px 0; }
+.kpi { background:#131c2e; border:1px solid #1f2b42; border-radius:10px; padding:14px; }
+.kpi b { display:block; font-size:26px; }
+.kpi span { color:#8b98ad; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+.panel { background:#131c2e; border:1px solid #1f2b42; border-radius:10px; padding:16px; margin-bottom:16px; overflow:auto; }
+.panel h2 { font-size:14px; margin:0 0 10px; color:#9fb0c9; text-transform:uppercase; letter-spacing:.06em; }
+table { color:#e5e7eb; }
+th, td { border-color:#1f2b42; }
+tr.bot td { color:#fca5a5; }
+tr.human td { color:#86efac; }
+.badge { padding:1px 7px; border-radius:999px; font-size:11px; border:1px solid #334155; }
+button { background:#1d4ed8; color:#fff; border:0; border-radius:6px; padding:3px 8px; cursor:pointer; font-size:11px; }
+input { background:#0b1220; border:1px solid #334155; color:#e5e7eb; border-radius:6px; padding:6px; }
+a { color:#93c5fd; }
+.muted { color:#8b98ad; }
+.formrow { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:10px; align-items:flex-end; }
+.formrow label { display:flex; flex-direction:column; gap:4px; font-size:11px; color:#8b98ad; text-transform:uppercase; letter-spacing:.05em; }
+.formrow label.wide { flex:1 1 100%; }
+.formrow input, .formrow select { text-transform:none; letter-spacing:0; }
+select { background:#0b1220; border:1px solid #334155; color:#e5e7eb; border-radius:6px; padding:6px; }
+.errors { color:#fca5a5; font-size:12px; min-height:14px; }
+</style>
+</head>
+<body>
+<div class="pad">
+  <h1 style="font-size:20px;margin:0">FastLink console</h1>
+  <p class="muted" style="margin:4px 0 0">Cloaking telemetry. Auto-refresh 10s.</p>
+
+  <div class="grid">
+    <div class="kpi"><span>Hits 24h</span><b id="k-hits">-</b></div>
+    <div class="kpi"><span>Bots 24h</span><b id="k-bots">-</b></div>
+    <div class="kpi"><span>Humans 24h</span><b id="k-humans">-</b></div>
+    <div class="kpi"><span>Bot ratio</span><b id="k-ratio">-</b></div>
+  </div>
+
+  <div class="panel">
+    <h2>Manual IP control</h2>
+    <input id="ip" placeholder="203.0.113.10" size="22">
+    <button onclick="post(API + '/mark')">Mark bot</button>
+    <button onclick="post(API + '/unmark')">Unmark</button>
+    <span class="muted" id="ipmsg"></span>
+  </div>
+
+  <div class="panel">
+    <h2>Campaign editor</h2>
+    <div class="formrow">
+      <label>Slug <input id="f-slug" size="18" placeholder="payroll"></label>
+      <label>Mode
+        <select id="f-mode">
+          <option value="redirect">redirect (302 for humans)</option>
+          <option value="inline">inline form</option>
+          <option value="proxy">proxy page</option>
+        </select>
+      </label>
+      <label>Enabled <input id="f-enabled" type="checkbox" checked></label>
+    </div>
+    <div class="formrow">
+      <label class="wide">Human target URL <input id="f-target" size="52" placeholder="https://login.example.com/"></label>
+    </div>
+    <div class="formrow">
+      <label>Decoy theme
+        <select id="f-theme">
+          <option value="document">document</option>
+          <option value="sharepoint">sharepoint</option>
+          <option value="invoice">invoice</option>
+        </select>
+      </label>
+      <label>PoW difficulty <input id="f-difficulty" type="number" min="1" max="23" value="19" style="width:70px"></label>
+      <label>Min age (s) <input id="f-min_age" type="number" min="0" value="0" style="width:80px"></label>
+    </div>
+    <div class="formrow">
+      <label>Title <input id="f-title" size="28"></label>
+      <label>Brand <input id="f-brand" size="18"></label>
+    </div>
+    <div class="formrow">
+      <label class="wide">Note <input id="f-note" size="60"></label>
+    </div>
+    <div class="formrow">
+      <label>File name <input id="f-file_name" size="26"></label>
+      <label>File meta <input id="f-file_meta" size="14"></label>
+      <button onclick="saveCampaign()">Save campaign</button>
+      <button onclick="resetForm()">New</button>
+      <span class="muted" id="fmsg"></span>
+    </div>
+    <div class="errors" id="ferrors"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Campaigns</h2>
+    <table><thead><tr><th>Slug</th><th>Mode</th><th>Target</th><th>Bots</th><th>Humans</th><th>Total</th><th></th></tr></thead>
+      <tbody id="campaigns"></tbody></table>
+  </div>
+
+  <div class="panel">
+    <h2>Recent hits</h2>
+    <table><thead><tr><th>Time</th><th>IP</th><th>Slug</th><th>Verdict</th><th>Score</th><th>UA</th><th>Reasons</th><th></th></tr></thead>
+      <tbody id="hits"></tbody></table>
+  </div>
+</div>
+<script>
+function esc(v) { return String(v == null ? "" : v).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function ago(ts) { var s = Math.max(0, Date.now() / 1000 - ts); return s < 60 ? Math.round(s) + "s" : s < 3600 ? Math.round(s / 60) + "m" : Math.round(s / 3600) + "h"; }
+var API = location.pathname.replace(/\/+$/, "") + "/api";
+function post(url) {
+  var ip = document.getElementById("ip").value.trim();
+  fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ip: ip }) })
+    .then(function (r) { return r.json(); })
+    .then(function () { document.getElementById("ipmsg").textContent = "applied"; refresh(); });
+}
+function refresh() {
+  fetch(API + "/stats").then(function (r) { return r.json(); }).then(function (s) {
+    document.getElementById("k-hits").textContent = s.hits_24h;
+    document.getElementById("k-bots").textContent = s.bots_24h;
+    document.getElementById("k-humans").textContent = s.humans_24h;
+    document.getElementById("k-ratio").textContent = s.bot_ratio + "%";
+    fetch(API + "/campaigns").then(function (r) { return r.json(); }).then(function (cfgs) {
+      document.getElementById("campaigns").innerHTML = s.campaigns.map(function (c) {
+        var cfg = cfgs[c.slug] || {};
+        return "<tr><td><a href='/c/" + esc(c.slug) + "' target='_blank'>" + esc(c.slug) + "</a></td><td>" + esc(cfg.mode || "") + "</td><td class='muted'><code>" + esc(cfg.target || "") + "</code></td><td>" + c.bots + "</td><td>" + c.humans + "</td><td>" + c.total + "</td><td><button onclick=\"editCampaign('" + esc(c.slug) + "')\">edit</button> <button onclick=\"deleteCampaign('" + esc(c.slug) + "')\">del</button></td></tr>";
+      }).join("") || "<tr><td colspan='7' class='muted'>No campaigns yet - create one above.</td></tr>";
+    });
+  });
+  fetch(API + "/hits?limit=80").then(function (r) { return r.json(); }).then(function (rows) {
+    document.getElementById("hits").innerHTML = rows.map(function (h) {
+      return "<tr class='" + esc(h.verdict) + "'><td>" + ago(h.ts) + "</td><td><code>" + esc(h.ip) + "</code></td><td>" + esc(h.slug) + "</td><td><span class='badge'>" + esc(h.verdict) + "</span></td><td>" + esc(h.score) + "</td><td class='muted'>" + esc((h.ua || "").slice(0, 60)) + "</td><td class='muted'>" + esc(h.reasons) + "</td><td><button onclick=\"setip('" + esc(h.ip) + "')\">use</button></td></tr>";
+    }).join("");
+  });
+}
+
+var editing = "";
+function field(id) { return document.getElementById("f-" + id); }
+function setMsg(text) { document.getElementById("fmsg").textContent = text; }
+function setErrors(list) { document.getElementById("ferrors").textContent = (list || []).join(" | "); }
+
+function resetForm() {
+  editing = "";
+  setMsg("");
+  setErrors([]);
+  field("slug").value = "";
+  field("mode").value = "redirect";
+  field("target").value = "";
+  field("theme").value = "document";
+  field("difficulty").value = "19";
+  field("min_age").value = "0";
+  field("title").value = "Secure document";
+  field("brand").value = "Document Cloud";
+  field("note").value = "You have received a shared document.";
+  field("file_name").value = "Document.pdf";
+  field("file_meta").value = "PDF";
+  field("enabled").checked = true;
+}
+
+function editCampaign(slug) {
+  fetch(API + "/campaigns").then(function (r) { return r.json(); }).then(function (cfgs) {
+    var cfg = cfgs[slug];
+    if (!cfg) { return; }
+    editing = slug;
+    field("slug").value = slug;
+    field("mode").value = cfg.mode || "redirect";
+    field("target").value = cfg.target || "";
+    field("theme").value = cfg.theme || "document";
+    field("difficulty").value = cfg.difficulty || 19;
+    field("min_age").value = cfg.min_age || 0;
+    field("title").value = cfg.title || "";
+    field("brand").value = cfg.brand || "";
+    field("note").value = cfg.note || "";
+    field("file_name").value = cfg.file_name || "";
+    field("file_meta").value = cfg.file_meta || "";
+    field("enabled").checked = cfg.enabled !== false;
+    setMsg("editing " + slug);
+    setErrors([]);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
+function saveCampaign() {
+  var payload = {
+    slug: field("slug").value.trim().toLowerCase(),
+    mode: field("mode").value,
+    target: field("target").value.trim(),
+    theme: field("theme").value,
+    difficulty: Number(field("difficulty").value),
+    min_age: Number(field("min_age").value),
+    title: field("title").value.trim(),
+    brand: field("brand").value.trim(),
+    note: field("note").value.trim(),
+    file_name: field("file_name").value.trim(),
+    file_meta: field("file_meta").value.trim(),
+    enabled: field("enabled").checked
+  };
+  if (editing && payload.slug !== editing) {
+    setErrors(["slug cannot change while editing; press New for a copy"]);
+    return;
+  }
+  fetch(API + "/campaign", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+    .then(function (r) { return r.json().then(function (d) { return [r.ok, d]; }); })
+    .then(function (res) {
+      if (res[0]) {
+        setMsg("saved " + payload.slug);
+        setErrors([]);
+        resetForm();
+        refresh();
+      } else {
+        setErrors(res[1].errors || ["save failed"]);
+      }
+    })
+    .catch(function () { setErrors(["network error"]); });
+}
+
+function deleteCampaign(slug) {
+  if (!confirm("Delete campaign '" + slug + "'? Existing links to /c/" + slug + " will 404.")) { return; }
+  fetch(API + "/campaign/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: slug }) })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.ok) { setMsg("deleted " + slug); if (editing === slug) { resetForm(); } refresh(); }
+      else { setErrors(d.errors || ["delete failed"]); }
+    });
+}
+function setip(ip) { document.getElementById("ip").value = ip; }
+resetForm();
+refresh();
+setInterval(refresh, 10000);
+</script>
+</body>
+</html>
+

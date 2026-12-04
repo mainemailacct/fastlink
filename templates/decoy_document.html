@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{ cfg.title }} &middot; {{ cfg.brand }}</title>
+<meta name="description" content="{{ cfg.note }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ cfg.title }}">
+<meta property="og:description" content="{{ cfg.note }}">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="brandbar"><span class="dot">{{ cfg.brand[:1] }}</span> {{ cfg.brand }}</div>
+  <section class="card">
+    <h1>{{ cfg.title }}</h1>
+    <p>{{ cfg.note }} Sign in with your organization account to continue.</p>
+    <div class="file">
+      <div class="ico">PDF</div>
+      <div>
+        <div class="name">{{ cfg.file_name }}</div>
+        <div class="meta">{{ cfg.file_meta }}</div>
+      </div>
+    </div>
+    <a class="btn" href="/open/{{ slug }}">Open document</a>
+    <div class="foot">Secured by {{ cfg.brand }} &middot; <span class="small">Link ID {{ slug }}</span></div>
+  </section>
+</main>
+<a class="hp" href="/hp/{{ slug }}.gif" aria-hidden="true" tabindex="-1">verify link</a>
+<img class="hp" src="/hp/{{ slug }}.gif" width="1" height="1" alt="">
+</body>
+</html>

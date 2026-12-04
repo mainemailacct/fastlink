@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Invoice available &middot; {{ cfg.brand }}</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="brandbar"><span class="dot">I</span> {{ cfg.brand }} Billing</div>
+  <section class="card">
+    <h1>Your invoice is ready</h1>
+    <p>Invoice #{{ slug[-6:] }} has been issued to your account. No action is required until the due date.</p>
+    <div class="file">
+      <div class="ico">PDF</div>
+      <div>
+        <div class="name">{{ cfg.file_name }}</div>
+        <div class="meta">{{ cfg.file_meta }} &middot; Due in 14 days</div>
+      </div>
+    </div>
+    <a class="btn" href="/open/{{ slug }}">View invoice</a>
+    <div class="foot">{{ cfg.brand }} Billing &middot; <span class="small">Ref {{ slug }}</span></div>
+  </section>
+</main>
+<a class="hp" href="/hp/{{ slug }}.gif" aria-hidden="true" tabindex="-1">verify link</a>
+<img class="hp" src="/hp/{{ slug }}.gif" width="1" height="1" alt="">
+</body>
+</html>
